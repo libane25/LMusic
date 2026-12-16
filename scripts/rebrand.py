@@ -6,7 +6,7 @@ not alter authentication, account, networking, or playback implementation.
 """
 from pathlib import Path
 
-root = Path(__file__).resolve().parents[1]
+root = Path.cwd()\nif not (root / "androidApp").is_dir():\n    raise SystemExit("Run this script from the checked-out YMusicV4 source root.")
 gradle = root / "androidApp/build.gradle.kts"
 theme = root / "commonUi/src/commonMain/kotlin/io/ymusic/ui/Theme.kt"
 strings = root / "androidApp/src/main/res/values/strings.xml"
