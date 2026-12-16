@@ -67,7 +67,7 @@ jobs:
         run: scripts/build-android.sh arm64-v8a
 
       - name: Apply LMusic branding
-        run: python3 branding/scripts/rebrand.py
+        run: python3 ../branding/scripts/rebrand.py
         working-directory: YMusicV4
 
       - name: Build LMusic release APK
