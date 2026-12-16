@@ -6,11 +6,15 @@ not alter authentication, account, networking, or playback implementation.
 """
 from pathlib import Path
 
-root = Path.cwd()\nif not (root / "androidApp").is_dir():\n    raise SystemExit("Run this script from the checked-out YMusicV4 source root.")
+root = Path.cwd()
+if not (root / "androidApp").is_dir():
+    raise SystemExit("Run this script from the checked-out YMusicV4 source root.")
+
 gradle = root / "androidApp/build.gradle.kts"
 theme = root / "commonUi/src/commonMain/kotlin/io/ymusic/ui/Theme.kt"
 strings = root / "androidApp/src/main/res/values/strings.xml"
 settings = root / "settings.gradle.kts"
+
 
 def replace_once(path: Path, old: str, new: str):
     data = path.read_text(encoding="utf-8")
@@ -18,6 +22,7 @@ def replace_once(path: Path, old: str, new: str):
     if count != 1:
         raise SystemExit(f"Expected exactly one occurrence in {path}: {old!r}; found {count}")
     path.write_text(data.replace(old, new), encoding="utf-8")
+
 
 replace_once(gradle, 'base { archivesName.set("YMusic-$appVersionName") }',
              'base { archivesName.set("LMusic-$appVersionName") }')
