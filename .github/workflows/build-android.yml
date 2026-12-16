@@ -1,0 +1,90 @@
+name: Build LMusic Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-android.yml"
+      - "scripts/rebrand.py"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  android-arm64:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout LMusic branding scripts
+        uses: actions/checkout@v4
+        with:
+          path: branding
+
+      - name: Checkout upstream YMusic source (v4.0.29)
+        uses: actions/checkout@v4
+        with:
+          repository: ymusic-io/YMusicV4
+          ref: release-v4.0.29
+          path: YMusicV4
+          fetch-depth: 1
+
+      - name: Checkout pinned FFmpeg build source
+        uses: actions/checkout@v4
+        with:
+          repository: ymusic-io/ffmpeg-build
+          ref: cb44062ba24d9039fc4f04089711e8bdadbcf302
+          path: ffmpeg-build
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Android SDK and NDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android NDK and platform
+        run: |
+          yes | sdkmanager --install "ndk;28.2.13676358" "platforms;android-37.1" "cmake;3.22.1" >/dev/null
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm automake autoconf libtool pkg-config patchelf
+
+      - name: Build FFmpeg for ARM64
+        working-directory: ffmpeg-build
+        run: scripts/build-android.sh arm64-v8a
+
+      - name: Apply LMusic branding
+        run: python3 branding/scripts/rebrand.py
+        working-directory: YMusicV4
+
+      - name: Build LMusic release APK
+        working-directory: YMusicV4
+        run: ./gradlew -Pproduction=true :androidApp:assembleRelease :engine-js:closureJs :engine-js:closurePlayerJs
+
+      - name: Rename APK
+        run: |
+          mkdir -p dist
+          apk="$(find YMusicV4/androidApp/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$apk"
+          cp "$apk" "dist/LMusic-4.0.29-android-arm64.apk"
+
+      - name: Upload LMusic APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LMusic-4.0.29-android-arm64
+          path: dist/LMusic-4.0.29-android-arm64.apk
+          if-no-files-found: error
+          retention-days: 30
