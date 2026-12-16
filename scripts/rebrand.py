@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Apply the LMusic branding to a clean YMusicV4 checkout.
+
+This is a small, reproducible patch over the upstream GPL-3.0 source. It does
+not alter authentication, account, networking, or playback implementation.
+"""
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+gradle = root / "androidApp/build.gradle.kts"
+theme = root / "commonUi/src/commonMain/kotlin/io/ymusic/ui/Theme.kt"
+strings = root / "androidApp/src/main/res/values/strings.xml"
+settings = root / "settings.gradle.kts"
+
+def replace_once(path: Path, old: str, new: str):
+    data = path.read_text(encoding="utf-8")
+    count = data.count(old)
+    if count != 1:
+        raise SystemExit(f"Expected exactly one occurrence in {path}: {old!r}; found {count}")
+    path.write_text(data.replace(old, new), encoding="utf-8")
+
+replace_once(gradle, 'base { archivesName.set("YMusic-$appVersionName") }',
+             'base { archivesName.set("LMusic-$appVersionName") }')
+replace_once(gradle, 'applicationId = "io.ymusic.android"',
+             'applicationId = "io.lmusic.android"')
+replace_once(gradle, 'val appAbis = FfmpegBuild.ANDROID_ABIS',
+             'val appAbis = listOf("arm64-v8a") // LMusic initial build target')
+replace_once(theme, 'val DefaultAccent = Color(0xFFE8732A)',
+             'val DefaultAccent = Color(0xFF7C4DFF) // LMusic deep violet')
+replace_once(strings, '<string name="app_name">YMusic V4</string>',
+             '<string name="app_name">LMusic</string>')
+replace_once(settings, 'rootProject.name = "YMusicV4"',
+             'rootProject.name = "LMusic"')
+print("Applied LMusic branding: app label, application ID, archive name, project name, purple accent, ARM64 target.")
