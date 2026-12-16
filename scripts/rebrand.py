@@ -40,4 +40,23 @@ replace_once(settings, 'rootProject.name = "YMusicV4"',
 replace_once(ffmpeg_build,
              'val ANDROID_ABIS = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")',
              'val ANDROID_ABIS = listOf("arm64-v8a") // LMusic initial build target')
-print("Applied LMusic branding: app label, application ID, archive name, project name, purple accent, ARM64-only native target.")
+
+# Recolor only the existing launcher artwork from green to dark blue.
+# Geometry, play glyph, and all other app colors remain unchanged.
+rings = root / "androidApp/src/main/res/drawable/ic_launcher_rings.xml"
+background = root / "androidApp/src/main/res/values/ic_launcher_background.xml"
+ring_colors = {
+    "#267C4E": "#123B70",
+    "#2C8E5A": "#174A85",
+    "#32A065": "#1C5A9B",
+    "#39B170": "#236CB0",
+    "#3FC37C": "#2C80C5",
+}
+ring_data = rings.read_text(encoding="utf-8")
+for old_color, new_color in ring_colors.items():
+    if ring_data.count(old_color) != 1:
+        raise SystemExit(f"Expected one {old_color} in {rings}")
+    ring_data = ring_data.replace(old_color, new_color)
+rings.write_text(ring_data, encoding="utf-8")
+replace_once(background, "#267C4E", "#123B70")
+print("Applied LMusic branding: app label, application ID, archive name, project name, purple accent, dark-blue launcher icon, ARM64-only native target.")
