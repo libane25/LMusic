@@ -50,8 +50,11 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Set up Android SDK and NDK
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: ""
+
       - name: Install Android NDK and platform
         run: |
           yes | sdkmanager --install "ndk;28.2.13676358" "platforms;android-37.1" "cmake;3.22.1" >/dev/null
