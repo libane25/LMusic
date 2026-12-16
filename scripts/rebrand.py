@@ -54,8 +54,9 @@ ring_colors = {
 }
 ring_data = rings.read_text(encoding="utf-8")
 for old_color, new_color in ring_colors.items():
-    if ring_data.count(old_color) != 1:
-        raise SystemExit(f"Expected one {old_color} in {rings}")
+    count = ring_data.count(old_color)
+    if count < 1:
+        raise SystemExit(f"Expected at least one {old_color} in {rings}")
     ring_data = ring_data.replace(old_color, new_color)
 rings.write_text(ring_data, encoding="utf-8")
 replace_once(background, "#267C4E", "#123B70")
