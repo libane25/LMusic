@@ -14,6 +14,7 @@ gradle = root / "androidApp/build.gradle.kts"
 theme = root / "commonUi/src/commonMain/kotlin/io/ymusic/ui/Theme.kt"
 strings = root / "androidApp/src/main/res/values/strings.xml"
 settings = root / "settings.gradle.kts"
+ffmpeg_build = root / "buildSrc/src/main/kotlin/FfmpegBuild.kt"
 
 
 def replace_once(path: Path, old: str, new: str):
@@ -36,4 +37,7 @@ replace_once(strings, '<string name="app_name">YMusic V4</string>',
              '<string name="app_name">LMusic</string>')
 replace_once(settings, 'rootProject.name = "YMusicV4"',
              'rootProject.name = "LMusic"')
-print("Applied LMusic branding: app label, application ID, archive name, project name, purple accent, ARM64 target.")
+replace_once(ffmpeg_build,
+             'val ANDROID_ABIS = listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")',
+             'val ANDROID_ABIS = listOf("arm64-v8a") // LMusic initial build target')
+print("Applied LMusic branding: app label, application ID, archive name, project name, purple accent, ARM64-only native target.")
